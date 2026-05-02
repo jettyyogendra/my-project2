@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Order Confirmed – Ranga Fast Food Centre{% endblock %}
+
+{% block content %}
+<section class="success-section">
+    <div class="success-container">
+        <div class="success-animation">
+            <div class="success-circle">
+                <div class="success-check">✓</div>
+            </div>
+            <div class="success-confetti">
+                {% for i in range(12) %}
+                <div class="confetti-piece" style="--i:{{ i }}"></div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <h1 class="success-title">Order Placed! 🎉</h1>
+        <p class="success-sub">Thank you, <strong>{{ order.customer.name }}</strong>!</p>
+        <p class="success-msg">
+            Your order <strong>#{{ order.id }}</strong> has been received.<br>
+            We'll prepare it fresh and contact you soon at <strong>{{ order.customer.phone }}</strong>.
+        </p>
+
+        <!-- Order Details -->
+        <div class="success-order-card">
+            <h3>📋 Order #{{ order.id }}</h3>
+            <div class="success-items">
+                {% for oi in order.items %}
+                <div class="success-item-row">
+                    <span>{{ oi.item_name }} × {{ oi.quantity }}</span>
+                    <span>₹{{ oi.subtotal | int }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="success-total">
+                <span>Total</span>
+                <span>₹{{ order.total_amount | int }}</span>
+            </div>
+
+            {% if order.payment %}
+            <div class="payment-status">
+                <span class="status-badge status-{{ order.payment.status }}">
+                    💳 Payment: {{ order.payment.status | title }}
+                </span>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Actions -->
+        <div class="success-actions">
+            <a href="{{ url_for('home') }}" class="btn-primary">🏠 Back to Home</a>
+            <a href="{{ url_for('menu') }}" class="btn-outline">🍽️ Order More</a>
+            <a href="https://wa.me/919642391296?text=Hi!%20My%20order%20%23{{ order.id }}%20has%20been%20placed."
+               target="_blank" class="btn-whatsapp">💬 WhatsApp Us</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

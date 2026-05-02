@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Checkout – Ranga Fast Food Centre{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="page-header-content">
+        <h1>📝 Checkout</h1>
+        <p>Enter your details to confirm order</p>
+    </div>
+</section>
+
+<section class="checkout-section">
+    <div class="checkout-container">
+        <!-- Customer Form -->
+        <div class="checkout-form-box">
+            <h2>Your Details</h2>
+            <form action="{{ url_for('place_order') }}" method="POST" id="checkoutForm">
+                <div class="form-group">
+                    <label for="name">Full Name <span class="req">*</span></label>
+                    <input type="text" id="name" name="name" placeholder="Enter your name" required>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone Number <span class="req">*</span></label>
+                    <input type="tel" id="phone" name="phone" placeholder="10-digit mobile number" 
+                           pattern="[6-9][0-9]{9}" maxlength="10" required>
+                </div>
+                <div class="form-group">
+                    <label for="address">Delivery Address</label>
+                    <textarea id="address" name="address" rows="3" placeholder="Your address (optional)"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email (optional)</label>
+                    <input type="email" id="email" name="email" placeholder="your@email.com">
+                </div>
+                <div class="form-group">
+                    <label for="notes">Special Instructions</label>
+                    <textarea id="notes" name="notes" rows="2" placeholder="Any special requests?"></textarea>
+                </div>
+
+                <!-- Order Preview -->
+                <div class="checkout-order-preview">
+                    <h3>Order Summary</h3>
+                    {% for item in cart_items %}
+                    <div class="preview-row">
+                        <span>{{ item.emoji }} {{ item.name }} × {{ item.qty }}</span>
+                        <span>₹{{ item.price * item.qty }}</span>
+                    </div>
+                    {% endfor %}
+                    <div class="preview-total">
+                        <span>Total</span>
+                        <span>₹{{ total }}</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary btn-block btn-lg">
+                    ✅ Place Order – ₹{{ total }}
+                </button>
+            </form>
+        </div>
+
+        <!-- Info Sidebar -->
+        <div class="checkout-sidebar">
+            <div class="info-card">
+                <h3>💳 Payment Info</h3>
+                <p>After placing order, pay via <strong>PhonePe</strong> to:</p>
+                <div class="phonepe-number">📱 9642391296</div>
+                <p style="margin-top:0.5rem;color:var(--muted);font-size:0.85rem;">
+                    Upload payment screenshot on next page
+                </p>
+            </div>
+            <div class="info-card">
+                <h3>📞 Need Help?</h3>
+                <a href="tel:9642391296" class="btn-call-full">📞 Call 9642391296</a>
+                <a href="https://wa.me/919642391296" target="_blank" class="btn-whatsapp-full">
+                    💬 WhatsApp Us
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

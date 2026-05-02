@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard – Ranga Fast Food Centre{% endblock %}
+
+{% block content %}
+<section class="admin-section">
+    <div class="admin-container">
+        <!-- Admin Header -->
+        <div class="admin-header">
+            <div>
+                <h1>🛠️ Admin Dashboard</h1>
+                <p>Ranga Fast Food Centre</p>
+            </div>
+            <div class="admin-actions">
+                <a href="{{ url_for('home') }}" class="btn-outline btn-sm">🏠 View Site</a>
+                <a href="{{ url_for('admin_logout') }}" class="btn-danger btn-sm">🚪 Logout</a>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">📦</div>
+                <div class="stat-value">{{ stats.total_orders }}</div>
+                <div class="stat-label">Total Orders</div>
+            </div>
+            <div class="stat-card stat-green">
+                <div class="stat-icon">💰</div>
+                <div class="stat-value">₹{{ stats.total_revenue | int }}</div>
+                <div class="stat-label">Total Revenue</div>
+            </div>
+            <div class="stat-card stat-yellow">
+                <div class="stat-icon">⏳</div>
+                <div class="stat-value">{{ stats.pending }}</div>
+                <div class="stat-label">Pending</div>
+            </div>
+            <div class="stat-card stat-blue">
+                <div class="stat-icon">✅</div>
+                <div class="stat-value">{{ stats.confirmed }}</div>
+                <div class="stat-label">Confirmed</div>
+            </div>
+        </div>
+
+        <!-- Search & Filter -->
+        <div class="admin-toolbar">
+            <form method="GET" action="{{ url_for('admin_dashboard') }}" class="search-form">
+                <input type="text" name="search" value="{{ search }}"
+                       placeholder="🔍 Search by name or phone...">
+                <select name="status">
+                    <option value="">All Status</option>
+                    {% for s in ['pending','confirmed','preparing','delivered'] %}
+                    <option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>
+                        {{ s | title }}
+                    </option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn-primary btn-sm">Filter</button>
+                <a href="{{ url_for('admin_dashboard') }}" class="btn-outline btn-sm">Clear</a>
+            </form>
+        </div>
+
+        <!-- Orders Table -->
+        {% if orders %}
+        <div class="orders-table-wrapper">
+            <table class="orders-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Customer</th>
+                        <th>Phone</th>
+                        <th>Items</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Payment</th>
+                        <th>Time</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td><strong>#{{ order.id }}</strong></td>
+                        <td>{{ order.customer.name }}</td>
+                        <td>
+                            <a href="tel:{{ order.customer.phone }}">{{ order.customer.phone }}</a>
+                        </td>
+                        <td>{{ order.items | length }} item(s)</td>
+                        <td><strong>₹{{ order.total_amount | int }}</strong></td>
+                        <td>
+                            <span class="badge badge-{{ order.status }}">{{ order.status | title }}</span>
+                        </td>
+                        <td>
+                            {% if order.payment %}
+                                <span class="badge badge-{{ order.payment.status }}">
+                                    {{ order.payment.status | title }}
+                                </span>
+                            {% else %}
+                                <span class="badge badge-none">No payment</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ order.created_at.strftime('%d %b %H:%M') }}</td>
+                        <td>
+                            <a href="{{ url_for('admin_order_detail', order_id=order.id) }}"
+                               class="btn-outline btn-xs">View</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div style="font-size:3rem">📦</div>
+            <h3>No orders found</h3>
+            <p>{{ 'Try a different search.' if search else 'Orders will appear here once placed.' }}</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

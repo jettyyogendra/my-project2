@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Payment – Ranga Fast Food Centre{% endblock %}
+
+{% block content %}
+<section class="page-header payment-header">
+    <div class="page-header-content">
+        <h1>💳 Payment</h1>
+        <p>Order #{{ order.id }} — ₹{{ order.total_amount | int }}</p>
+    </div>
+</section>
+
+<section class="payment-section">
+    <div class="payment-container">
+        <!-- PhonePe Instructions -->
+        <div class="payment-instructions">
+            <div class="phonepe-card">
+                <div class="phonepe-logo">PhonePe</div>
+                <h2>Pay ₹{{ order.total_amount | int }}</h2>
+                <div class="phonepe-steps">
+                    <div class="pay-step">
+                        <div class="pay-step-num">1</div>
+                        <p>Open <strong>PhonePe</strong> on your phone</p>
+                    </div>
+                    <div class="pay-step">
+                        <div class="pay-step-num">2</div>
+                        <p>Send to mobile number: <strong>9642391296</strong></p>
+                    </div>
+                    <div class="pay-step">
+                        <div class="pay-step-num">3</div>
+                        <p>Enter amount: <strong>₹{{ order.total_amount | int }}</strong></p>
+                    </div>
+                    <div class="pay-step">
+                        <div class="pay-step-num">4</div>
+                        <p>Take a <strong>screenshot</strong> of payment success</p>
+                    </div>
+                    <div class="pay-step">
+                        <div class="pay-step-num">5</div>
+                        <p>Upload the screenshot below</p>
+                    </div>
+                </div>
+                <div class="phonepe-number-big">📱 9642391296</div>
+                <div class="phonepe-amount-big">₹{{ order.total_amount | int }}</div>
+            </div>
+        </div>
+
+        <!-- Upload Screenshot Form -->
+        <div class="upload-box">
+            <h2>📤 Upload Payment Proof</h2>
+            <form action="{{ url_for('upload_payment', order_id=order.id) }}"
+                  method="POST" enctype="multipart/form-data" id="paymentForm">
+
+                <div class="form-group">
+                    <label for="transaction_id">Transaction ID (optional)</label>
+                    <input type="text" id="transaction_id" name="transaction_id"
+                           placeholder="PhonePe transaction reference">
+                </div>
+
+                <div class="form-group">
+                    <label>Payment Screenshot <span class="req">*</span></label>
+                    <div class="file-drop-zone" id="dropZone" onclick="document.getElementById('screenshot').click()">
+                        <div class="drop-icon">📸</div>
+                        <div class="drop-text">Click or drag screenshot here</div>
+                        <div class="drop-sub">PNG, JPG, JPEG – max 5MB</div>
+                        <input type="file" id="screenshot" name="screenshot"
+                               accept="image/*" style="display:none" onchange="previewFile(this)" required>
+                    </div>
+                    <div id="preview-box" style="display:none;margin-top:1rem;text-align:center;">
+                        <img id="preview-img" style="max-width:100%;max-height:200px;border-radius:12px;border:2px solid var(--accent);">
+                        <p style="margin-top:0.5rem;color:var(--success);">✅ Screenshot selected!</p>
+                    </div>
+                </div>
+
+                <!-- Order Summary Recap -->
+                <div class="payment-summary">
+                    <div class="ps-row"><span>Order ID</span><span>#{{ order.id }}</span></div>
+                    <div class="ps-row"><span>Customer</span><span>{{ order.customer.name }}</span></div>
+                    {% for oi in order.items %}
+                    <div class="ps-row"><span>{{ oi.item_name }} ×{{ oi.quantity }}</span><span>₹{{ oi.subtotal | int }}</span></div>
+                    {% endfor %}
+                    <div class="ps-row ps-total"><span>Total Paid</span><span>₹{{ order.total_amount | int }}</span></div>
+                </div>
+
+                <button type="submit" class="btn-primary btn-block btn-lg" id="submitBtn">
+                    ✅ Confirm Payment
+                </button>
+                <p style="text-align:center;margin-top:0.5rem;color:var(--muted);font-size:0.85rem;">
+                    We will verify and confirm your order shortly
+                </p>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function previewFile(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => {
+            document.getElementById('preview-img').src = e.target.result;
+            document.getElementById('preview-box').style.display = 'block';
+            document.getElementById('dropZone').style.borderColor = 'var(--success)';
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+// Drag and drop
+const dz = document.getElementById('dropZone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+dz.addEventListener('drop', e => {
+    e.preventDefault(); dz.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file) {
+        document.getElementById('screenshot').files = e.dataTransfer.files;
+        previewFile(document.getElementById('screenshot'));
+    }
+});
+
+document.getElementById('paymentForm').addEventListener('submit', () => {
+    document.getElementById('submitBtn').textContent = '⏳ Submitting...';
+    document.getElementById('submitBtn').disabled = true;
+});
+</script>
+{% endblock %}

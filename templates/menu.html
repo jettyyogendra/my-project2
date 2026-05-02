@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Menu – Ranga Fast Food Centre{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="page-header-content">
+        <h1>🍽️ Our Menu</h1>
+        <p>All items freshly made – ₹70 each!</p>
+    </div>
+</section>
+
+<section class="menu-page-section">
+    <div class="section-container">
+        <!-- Category Filter -->
+        <div class="category-tabs">
+            {% for cat in ['All', 'Veg', 'Egg'] %}
+            <a href="{{ url_for('menu', category=cat) }}"
+               class="cat-tab {% if active_cat == cat %}active{% endif %}">
+                {% if cat == 'All' %}🍽️ All Items
+                {% elif cat == 'Veg' %}🥦 Veg
+                {% else %}🥚 Egg Items{% endif %}
+            </a>
+            {% endfor %}
+        </div>
+
+        <!-- Menu Grid -->
+        <div class="menu-grid menu-grid-full">
+            {% for item in menu_items %}
+            <div class="menu-card">
+                <div class="card-emoji">{{ item.emoji }}</div>
+                <div class="card-body">
+                    <div class="card-category">{{ item.category }}</div>
+                    <h3 class="card-name">{{ item.name }}</h3>
+                    <p class="card-desc">{{ item.desc }}</p>
+                    <div class="card-footer">
+                        <span class="card-price">₹{{ item.price }}</span>
+                        <button class="btn-add" onclick="addToCart({{ item.id }}, '{{ item.name }}', this)">
+                            + Add
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if not menu_items %}
+        <div class="empty-state">
+            <div style="font-size:3rem">🍽️</div>
+            <h3>No items found</h3>
+            <a href="{{ url_for('menu') }}" class="btn-primary">View All</a>
+        </div>
+        {% endif %}
+
+        <!-- View Cart CTA -->
+        <div class="menu-cta" id="menuCta" style="display:none;">
+            <div class="cta-text">
+                <span id="ctaCount">0</span> item(s) in your cart
+            </div>
+            <a href="{{ url_for('cart') }}" class="btn-primary">View Cart 🛒</a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function addToCart(id, name, btn) {
+    fetch('/api/cart/add', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({id: id})
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            showToast('✅ ' + data.message);
+            updateCartBadge(data.cart_count);
+            btn.textContent = '✓ Added';
+            btn.classList.add('added');
+            setTimeout(() => { btn.textContent = '+ Add'; btn.classList.remove('added'); }, 1500);
+            // Show CTA
+            if (data.cart_count > 0) {
+                document.getElementById('menuCta').style.display = 'flex';
+                document.getElementById('ctaCount').textContent = data.cart_count;
+            }
+        }
+    });
+}
+</script>
+{% endblock %}

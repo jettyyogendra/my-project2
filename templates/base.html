@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Ranga Fast Food Centre{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loader">
+        <div class="loader-inner">
+            <div class="loader-logo">🍽️</div>
+            <div class="loader-text">Ranga Fast Food Centre</div>
+            <div class="loader-bar"><div class="loader-fill"></div></div>
+        </div>
+    </div>
+
+    <!-- Sticky Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="{{ url_for('home') }}" class="nav-brand">
+                <span class="brand-icon">🌶️</span>
+                <span class="brand-text">Ranga<span class="brand-accent"> Fast Food</span></span>
+            </a>
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+                <span></span><span></span><span></span>
+            </button>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="{{ url_for('home') }}" class="nav-link {% if request.endpoint=='home' %}active{% endif %}">Home</a></li>
+                <li><a href="{{ url_for('menu') }}" class="nav-link {% if request.endpoint=='menu' %}active{% endif %}">Menu</a></li>
+                <li>
+                    <a href="{{ url_for('cart') }}" class="nav-link cart-link {% if request.endpoint=='cart' %}active{% endif %}">
+                        🛒 Cart <span class="cart-badge" id="cartBadge">0</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-container">
+        {% for cat, msg in messages %}
+        <div class="flash flash-{{ cat }}">{{ msg }} <button onclick="this.parentElement.remove()">×</button></div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <div class="footer-logo">🌶️ Ranga Fast Food Centre</div>
+                <p>Serving delicious food with love since day one.</p>
+                <div class="footer-social">
+                    <a href="https://wa.me/919642391296" target="_blank" class="btn-whatsapp">
+                        💬 WhatsApp
+                    </a>
+                    <a href="tel:9642391296" class="btn-call">📞 Call Now</a>
+                </div>
+            </div>
+            <div class="footer-links">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="{{ url_for('home') }}">Home</a></li>
+                    <li><a href="{{ url_for('menu') }}">Menu</a></li>
+                    <li><a href="{{ url_for('cart') }}">Cart</a></li>
+                    <li><a href="{{ url_for('admin_login') }}">Admin</a></li>
+                </ul>
+            </div>
+            <div class="footer-contact">
+                <h4>Contact Us</h4>
+                <p>📍 Goody RS Patthikonda Road</p>
+                <p>📞 <a href="tel:9642391296">9642391296</a></p>
+                <p>💳 PhonePe: 9642391296</p>
+                <p>⏰ Open: 8 AM – 10 PM</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2024 Ranga Fast Food Centre. Made with ❤️ for great food.</p>
+        </div>
+    </footer>
+
+    <!-- WhatsApp Floating Button -->
+    <a href="https://wa.me/919642391296?text=Hi!%20I%20want%20to%20order%20from%20Ranga%20Fast%20Food%20Centre"
+       target="_blank" class="whatsapp-float" title="Chat on WhatsApp">
+        💬
+    </a>
+
+    <!-- Call Floating Button -->
+    <a href="tel:9642391296" class="call-float" title="Call us now">📞</a>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

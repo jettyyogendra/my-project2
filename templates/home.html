@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% block title %}Ranga Fast Food Centre – Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+        <div class="hero-badge">🌶️ Fresh &amp; Tasty</div>
+        <h1 class="hero-title">
+            <span class="hero-line1">Ranga</span>
+            <span class="hero-line2">Fast Food<br>Centre</span>
+        </h1>
+        <p class="hero-sub">Hot, fresh, and made with love – every single bite.<br>
+        📍 Goody RS Patthikonda Road</p>
+        <div class="hero-actions">
+            <a href="{{ url_for('menu') }}" class="btn-primary btn-lg">
+                🍽️ Order Now
+            </a>
+            <a href="tel:9642391296" class="btn-outline btn-lg">
+                📞 Call Us
+            </a>
+        </div>
+        <div class="hero-stats">
+            <div class="stat"><span class="stat-num">9+</span><span class="stat-label">Menu Items</span></div>
+            <div class="stat-divider"></div>
+            <div class="stat"><span class="stat-num">₹70</span><span class="stat-label">Starting Price</span></div>
+            <div class="stat-divider"></div>
+            <div class="stat"><span class="stat-num">100%</span><span class="stat-label">Fresh</span></div>
+        </div>
+    </div>
+    <div class="hero-visual">
+        <div class="food-orbit">
+            <div class="orbit-ring"></div>
+            <div class="center-dish">🍽️</div>
+            <div class="orbit-item" style="--i:0">🍛</div>
+            <div class="orbit-item" style="--i:1">🍜</div>
+            <div class="orbit-item" style="--i:2">🥚</div>
+            <div class="orbit-item" style="--i:3">🍅</div>
+            <div class="orbit-item" style="--i:4">🥦</div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Bar -->
+<section class="features-bar">
+    <div class="features-container">
+        <div class="feature-item"><span>⚡</span> Quick Service</div>
+        <div class="feature-item"><span>🌿</span> Fresh Ingredients</div>
+        <div class="feature-item"><span>💯</span> Hygienic Kitchen</div>
+        <div class="feature-item"><span>💳</span> Easy PhonePe Payment</div>
+    </div>
+</section>
+
+<!-- Popular Items -->
+<section class="section popular-section">
+    <div class="section-container">
+        <div class="section-header">
+            <div class="section-tag">🔥 Popular</div>
+            <h2 class="section-title">Our Bestsellers</h2>
+            <p class="section-sub">Everything priced at just ₹70!</p>
+        </div>
+        <div class="menu-grid">
+            {% for item in menu_items %}
+            <div class="menu-card" data-aos="fade-up">
+                <div class="card-emoji">{{ item.emoji }}</div>
+                <div class="card-body">
+                    <div class="card-category">{{ item.category }}</div>
+                    <h3 class="card-name">{{ item.name }}</h3>
+                    <p class="card-desc">{{ item.desc }}</p>
+                    <div class="card-footer">
+                        <span class="card-price">₹{{ item.price }}</span>
+                        <button class="btn-add" onclick="addToCart({{ item.id }}, '{{ item.name }}')">
+                            + Add
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div style="text-align:center;margin-top:2rem;">
+            <a href="{{ url_for('menu') }}" class="btn-primary">View Full Menu →</a>
+        </div>
+    </div>
+</section>
+
+<!-- How to Order -->
+<section class="section how-section">
+    <div class="section-container">
+        <div class="section-header">
+            <div class="section-tag">📋 Simple Steps</div>
+            <h2 class="section-title">How to Order</h2>
+        </div>
+        <div class="steps-grid">
+            <div class="step-card">
+                <div class="step-num">1</div>
+                <div class="step-icon">🍽️</div>
+                <h3>Browse Menu</h3>
+                <p>Pick your favourite items from our fresh menu</p>
+            </div>
+            <div class="step-arrow">→</div>
+            <div class="step-card">
+                <div class="step-num">2</div>
+                <div class="step-icon">🛒</div>
+                <h3>Add to Cart</h3>
+                <p>Add items and adjust quantities as you like</p>
+            </div>
+            <div class="step-arrow">→</div>
+            <div class="step-card">
+                <div class="step-num">3</div>
+                <div class="step-icon">📝</div>
+                <h3>Enter Details</h3>
+                <p>Fill in your name, phone and address</p>
+            </div>
+            <div class="step-arrow">→</div>
+            <div class="step-card">
+                <div class="step-num">4</div>
+                <div class="step-icon">💳</div>
+                <h3>Pay via PhonePe</h3>
+                <p>Pay to 9642391296 and upload screenshot</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Reviews Section -->
+<section class="section reviews-section">
+    <div class="section-container">
+        <div class="section-header">
+            <div class="section-tag">⭐ Reviews</div>
+            <h2 class="section-title">What Customers Say</h2>
+        </div>
+        <div class="reviews-grid">
+            <div class="review-card">
+                <div class="review-stars">⭐⭐⭐⭐⭐</div>
+                <p>"The Gobi Rice is absolutely amazing! Crispy and full of flavour. Best fast food in the area!"</p>
+                <div class="reviewer">— Suresh K.</div>
+            </div>
+            <div class="review-card">
+                <div class="review-stars">⭐⭐⭐⭐⭐</div>
+                <p>"Egg Noodles are perfectly made every single time. Great taste and very affordable price!"</p>
+                <div class="reviewer">— Priya M.</div>
+            </div>
+            <div class="review-card">
+                <div class="review-stars">⭐⭐⭐⭐⭐</div>
+                <p>"Love the RGG Rice! Ordering process is so easy and payment via PhonePe is super convenient."</p>
+                <div class="reviewer">— Ravi T.</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Map Section -->
+<section class="section map-section">
+    <div class="section-container">
+        <div class="section-header">
+            <div class="section-tag">📍 Find Us</div>
+            <h2 class="section-title">Our Location</h2>
+            <p class="section-sub">Goody RS Patthikonda Road</p>
+        </div>
+        <div class="map-wrapper">
+            <div class="map-card">
+                <div class="map-info">
+                    <div class="map-detail"><span>📍</span> Goody RS Patthikonda Road</div>
+                    <div class="map-detail"><span>📞</span> <a href="tel:9642391296">9642391296</a></div>
+                    <div class="map-detail"><span>⏰</span> 8:00 AM – 10:00 PM</div>
+                    <div class="map-detail"><span>💳</span> PhonePe: 9642391296</div>
+                    <a href="https://maps.google.com/?q=Patthikonda,Andhra+Pradesh"
+                       target="_blank" class="btn-primary" style="margin-top:1rem;">
+                        🗺️ Get Directions
+                    </a>
+                </div>
+                <div class="map-embed">
+                    <iframe
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d30787.843296!2d77.8!3d15.4!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bb5e1a9876d1b%3A0xa7c42c42!2sPatthikonda%2C+Andhra+Pradesh!5e0!3m2!1sen!2sin!4v1620000000000!5m2!1sen!2sin"
+                        width="100%" height="250" style="border:0;border-radius:12px;" allowfullscreen
+                        loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+                    </iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function addToCart(id, name) {
+    fetch('/api/cart/add', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({id: id})
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            showToast('✅ ' + data.message);
+            updateCartBadge(data.cart_count);
+        }
+    });
+}
+</script>
+{% endblock %}

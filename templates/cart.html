@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Cart – Ranga Fast Food Centre{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="page-header-content">
+        <h1>🛒 Your Cart</h1>
+        <p>Review your order before checkout</p>
+    </div>
+</section>
+
+<section class="cart-section">
+    <div class="cart-container">
+        {% if cart_items %}
+        <!-- Cart Items -->
+        <div class="cart-items-box" id="cartBox">
+            {% for item in cart_items %}
+            <div class="cart-item" id="item-{{ item.id }}">
+                <div class="cart-item-emoji">{{ item.emoji }}</div>
+                <div class="cart-item-info">
+                    <h3>{{ item.name }}</h3>
+                    <span class="cart-item-price">₹{{ item.price }} each</span>
+                </div>
+                <div class="cart-item-controls">
+                    <button class="qty-btn" onclick="updateCart({{ item.id }}, 'dec')">−</button>
+                    <span class="qty-display" id="qty-{{ item.id }}">{{ item.qty }}</span>
+                    <button class="qty-btn" onclick="updateCart({{ item.id }}, 'inc')">+</button>
+                </div>
+                <div class="cart-item-subtotal" id="sub-{{ item.id }}">
+                    ₹{{ item.price * item.qty }}
+                </div>
+                <button class="btn-remove" onclick="updateCart({{ item.id }}, 'remove')" title="Remove">🗑️</button>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Order Summary -->
+        <div class="order-summary">
+            <h2>Order Summary</h2>
+            <div class="summary-rows" id="summaryRows">
+                {% for item in cart_items %}
+                <div class="summary-row" id="srow-{{ item.id }}">
+                    <span>{{ item.name }} × {{ item.qty }}</span>
+                    <span>₹{{ item.price * item.qty }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="summary-divider"></div>
+            <div class="summary-total">
+                <span>Total</span>
+                <span id="grandTotal">₹{{ total }}</span>
+            </div>
+            <div class="summary-note">All prices inclusive of taxes</div>
+            <a href="{{ url_for('checkout') }}" class="btn-primary btn-block" id="checkoutBtn">
+                Proceed to Checkout →
+            </a>
+            <a href="{{ url_for('menu') }}" class="btn-secondary btn-block">
+                + Add More Items
+            </a>
+        </div>
+
+        {% else %}
+        <!-- Empty Cart -->
+        <div class="empty-cart">
+            <div class="empty-cart-icon">🛒</div>
+            <h2>Your cart is empty</h2>
+            <p>Looks like you haven't added anything yet!</p>
+            <a href="{{ url_for('menu') }}" class="btn-primary">Browse Menu</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const PRICES = {
+    {% for item in cart_items %}
+    {{ item.id }}: {{ item.price }},
+    {% endfor %}
+};
+
+function updateCart(id, action) {
+    fetch('/api/cart/update', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({id: id, action: action})
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (!data.success) return;
+        // Update badge
+        updateCartBadge(data.cart_count);
+
+        // Find item in updated cart
+        const updatedItem = data.cart.find(i => i.id === id);
+
+        if (!updatedItem) {
+            // Item removed
+            const row = document.getElementById('item-' + id);
+            if (row) { row.style.animation = 'slideOut 0.3s'; setTimeout(() => row.remove(), 280); }
+            const srow = document.getElementById('srow-' + id);
+            if (srow) srow.remove();
+        } else {
+            document.getElementById('qty-' + id).textContent = updatedItem.qty;
+            document.getElementById('sub-' + id).textContent = '₹' + (updatedItem.price * updatedItem.qty);
+            const srow = document.getElementById('srow-' + id);
+            if (srow) srow.querySelector('span:last-child').textContent = '₹' + (updatedItem.price * updatedItem.qty);
+            srow.querySelector('span:first-child').textContent = updatedItem.name + ' × ' + updatedItem.qty;
+        }
+
+        document.getElementById('grandTotal').textContent = '₹' + data.total;
+
+        if (data.cart.length === 0) {
+            setTimeout(() => location.reload(), 400);
+        }
+    });
+}
+</script>
+{% endblock %}

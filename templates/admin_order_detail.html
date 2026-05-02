@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ order.id }} – Admin{% endblock %}
+
+{% block content %}
+<section class="admin-section">
+    <div class="admin-container" style="max-width:800px;">
+        <div class="admin-header">
+            <div>
+                <h1>Order #{{ order.id }}</h1>
+                <p>Placed on {{ order.created_at.strftime('%d %b %Y at %H:%M') }}</p>
+            </div>
+            <a href="{{ url_for('admin_dashboard') }}" class="btn-outline btn-sm">← Back</a>
+        </div>
+
+        <!-- Customer Info -->
+        <div class="detail-card">
+            <h3>👤 Customer Details</h3>
+            <div class="detail-grid">
+                <div><label>Name</label><span>{{ order.customer.name }}</span></div>
+                <div><label>Phone</label>
+                    <span><a href="tel:{{ order.customer.phone }}">{{ order.customer.phone }}</a></span>
+                </div>
+                <div><label>Email</label><span>{{ order.customer.email or 'N/A' }}</span></div>
+                <div><label>Address</label><span>{{ order.customer.address or 'N/A' }}</span></div>
+            </div>
+        </div>
+
+        <!-- Order Items -->
+        <div class="detail-card">
+            <h3>🍽️ Order Items</h3>
+            <table class="orders-table">
+                <thead><tr><th>Item</th><th>Price</th><th>Qty</th><th>Subtotal</th></tr></thead>
+                <tbody>
+                    {% for oi in order.items %}
+                    <tr>
+                        <td>{{ oi.item_name }}</td>
+                        <td>₹{{ oi.item_price | int }}</td>
+                        <td>{{ oi.quantity }}</td>
+                        <td>₹{{ oi.subtotal | int }}</td>
+                    </tr>
+                    {% endfor %}
+                    <tr class="total-row">
+                        <td colspan="3"><strong>Total</strong></td>
+                        <td><strong>₹{{ order.total_amount | int }}</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+            {% if order.notes %}
+            <div style="margin-top:1rem;padding:0.75rem;background:var(--bg-soft);border-radius:8px;">
+                <strong>Notes:</strong> {{ order.notes }}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Payment Info -->
+        <div class="detail-card">
+            <h3>💳 Payment Details</h3>
+            {% if order.payment %}
+            <div class="detail-grid">
+                <div><label>Method</label><span>{{ order.payment.payment_method }}</span></div>
+                <div><label>Transaction ID</label><span>{{ order.payment.transaction_id or 'N/A' }}</span></div>
+                <div><label>Status</label>
+                    <span class="badge badge-{{ order.payment.status }}">{{ order.payment.status | title }}</span>
+                </div>
+            </div>
+            {% if order.payment.screenshot_filename %}
+            <div style="margin-top:1rem;">
+                <label>Payment Screenshot:</label><br>
+                <img src="{{ url_for('static', filename='uploads/' + order.payment.screenshot_filename) }}"
+                     style="max-width:300px;border-radius:10px;margin-top:0.5rem;border:2px solid var(--border);">
+            </div>
+            {% endif %}
+            {% else %}
+            <p style="color:var(--muted);">No payment uploaded yet.</p>
+            {% endif %}
+        </div>
+
+        <!-- Update Status Form -->
+        <div class="detail-card">
+            <h3>🔄 Update Order</h3>
+            <form action="{{ url_for('admin_update_status', order_id=order.id) }}" method="POST">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Order Status</label>
+                        <select name="status">
+                            {% for s in ['pending','confirmed','preparing','delivered'] %}
+                            <option value="{{ s }}" {% if order.status == s %}selected{% endif %}>{{ s | title }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% if order.payment %}
+                    <div class="form-group">
+                        <label>Payment Status</label>
+                        <select name="payment_status">
+                            {% for s in ['pending','verified','failed'] %}
+                            <option value="{{ s }}" {% if order.payment.status == s %}selected{% endif %}>{{ s | title }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
+                </div>
+                <button type="submit" class="btn-primary">✅ Update Order</button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}
